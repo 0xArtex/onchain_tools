@@ -268,11 +268,23 @@ For verdict-only Telegram delivery, keep `ENABLE_TELEGRAM=true` and set
 `ENABLE_RAW_TELEGRAM_ALERTS=false`. Raw scanner cards are suppressed, while the
 Claude Code verdict is sent as a standalone message with token context.
 
-For urgent voice wake-ups, set `PALMYR_CALL_ENABLED=true`,
-`PALMYR_CALL_PHONE_ID=<palmyr source number id>`, and `PALMYR_CALL_TO=<operator
-E.164 phone>`. By default it calls on any non-SKIP researched verdict
-(`WATCH,APE,BUY`) via `palmyr phone call --tts`; change `PALMYR_CALL_VERDICTS`
-or `PALMYR_CALL_MIN_CONFIDENCE` to make it stricter.
+Urgent voice wake-ups (Palmyr phone calls) are off by default, and the default
+`docker-compose.yml` does not mount the Palmyr wallet folder. To add them on
+purpose, set `PALMYR_CALL_PHONE_ID=<palmyr source number id>` and
+`PALMYR_CALL_TO=<operator E.164 phone>` in `.env` and start with the opt-in file:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.palmyr.yml up -d --build
+```
+
+> **Warning:** `docker-compose.palmyr.yml` mounts `/root/.palmyr` (the Palmyr
+> wallet) into the scanner container. Do not combine it with Claude Code on
+> (`CLAUDE_CODE_ENABLED=true`): Claude Code reads untrusted token text in that
+> same container. See the security note below.
+
+By default it calls on any non-SKIP researched verdict (`WATCH,APE,BUY`) via
+`palmyr phone call --tts`; change `PALMYR_CALL_VERDICTS` or
+`PALMYR_CALL_MIN_CONFIDENCE` to make it stricter.
 
 Implemented in `app/services/claude_code.py`; a verdict fires as a background
 task from `_scan_once`, so analysis latency never blocks scanning.

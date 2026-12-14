@@ -11,7 +11,7 @@
    - `SKIP`: do not message Z and do not write to watchlist.
    - `WATCH`: DM Z privately and append to the monthly watchlist.
    - `APE` / `BUY`: DM Z, append to watchlist, and call Z via AgentOS.
-5. If `PALMYR_CALL_ENABLED=true`, the local scanner can also call Z directly with `palmyr phone call --tts` for configured researched verdicts (`WATCH,APE,BUY` by default).
+5. If started with the opt-in `docker-compose.palmyr.yml`, the local scanner can also call Z directly with `palmyr phone call --tts` for configured researched verdicts (`WATCH,APE,BUY` by default). The default compose file does not mount the Palmyr wallet; read the warning in the README before using it.
 
 ## Local Docker on the Hermes host (no public exposure)
 

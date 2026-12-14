@@ -1,0 +1,27 @@
+# Opt-in: Palmyr phone calls from the scanner.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.palmyr.yml up -d --build
+#
+# WARNING: this mounts the Palmyr wallet folder (/root/.palmyr) into the
+# scanner container. Do not combine it with Claude Code on
+# (CLAUDE_CODE_ENABLED=true, the default in docker-compose.yml): Claude Code
+# reads untrusted token text in this same container, and a hostile token could
+# try to steer it toward the wallet. Calls fire only on Claude Code verdicts,
+# so with Claude Code off nothing calls; only use this file if you accept that
+# risk on purpose.
+#
+# Also set in .env: PALMYR_CALL_PHONE_ID (Palmyr source number id) and
+# PALMYR_CALL_TO (E.164 number to call). Optional: PALMYR_CALL_VERDICTS,
+# PALMYR_CALL_MIN_CONFIDENCE.
+services:
+  launch-monitor:
+    environment:
+      PALMYR_CALL_ENABLED: "true"
+      PALMYR_CALL_BIN: /usr/bin/node
+      PALMYR_CALL_SCRIPT: /usr/lib/node_modules/@palmyr/cli/dist/cli.js
+    volumes:
+      # Read-only: `phone call` only reads config and the wallet; the scanner
+      # must never be able to change them.
+      - /usr/bin/node:/usr/bin/node:ro
+      - /usr/lib/node_modules/@palmyr/cli:/usr/lib/node_modules/@palmyr/cli:ro
+      - /root/.palmyr:/root/.palmyr:ro
